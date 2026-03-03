@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mjglobaltechfest</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        header {
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            margin: 0;
+            color: #0056b3;
+        }
+        #search-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        #search-box {
+            padding: 10px;
+            width: 50%;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .schedule {
+            list-style-type: none;
+            padding: 0;
+        }
+        .schedule-item {
+            display: flex;
+            border-bottom: 1px solid #eee;
+            padding: 20px 0;
+        }
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+        .time {
+            flex: 0 0 120px;
+            font-weight: bold;
+            color: #0056b3;
+        }
+        .details {
+            flex-grow: 1;
+        }
+        .details h3 {
+            margin: 0 0 5px 0;
+        }
+        .speakers {
+            font-style: italic;
+            color: #555;
+            margin-bottom: 10px;
+        }
+        .categories span {
+            display: inline-block;
+            background: #007bff;
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-right: 5px;
+        }
+        .break .details h3 {
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>mjglobaltechfest</h1>
+        </header>
+
+        <div id="search-container">
+            <input type="text" id="search-box" placeholder="Search by category...">
+        </div>
+
+        <ul id="schedule" class="schedule"></ul>
+    </div>
+
+    <script>
+        const talks = [
+            {
+                title: "AI in Everyday Life",
+                speakers: ["Alex Chen"],
+                categories: ["AI", "Machine Learning"],
+                duration: 60,
+                description: "Exploring the impact of AI on our daily routines, from smart assistants to personalized recommendations."
+            },
+            {
+                title: "The Rise of Serverless Architectures",
+                speakers: ["Brenda Smith", "Carlos Garcia"],
+                categories: ["Cloud", "Serverless", "Architecture"],
+                duration: 60,
+                description: "A comprehensive look at serverless computing, its benefits, and how to get started."
+            },
+            {
+                title: "Cybersecurity in a Connected World",
+                speakers: ["David Lee"],
+                categories: ["Security", "Cybersecurity"],
+                duration: 60,
+                description: "Learn about the latest threats and best practices for securing your applications and data."
+            },
+            {
+                title: "The Future of Frontend Development",
+                speakers: ["Emily White"],
+                categories: ["Web", "JavaScript", "Frontend"],
+                duration: 60,
+                description: "A journey through the evolution of frontend technologies and what to expect in the coming years."
+            },
+            {
+                title: "Blockchain Beyond Cryptocurrency",
+                speakers: ["Frank Miller", "Grace Hopper"],
+                categories: ["Blockchain", "Web3"],
+                duration: 60,
+                description: "Discover the potential of blockchain technology in various industries beyond finance."
+            },
+            {
+                title: "Quantum Computing: The Next Frontier",
+                speakers: ["Heidi Wong"],
+                categories: ["Quantum", "Computing", "Future"],
+                duration: 60,
+                description: "An introduction to the principles of quantum computing and its potential to solve complex problems."
+            }
+        ];
+
+        const scheduleContainer = document.getElementById('schedule');
+        const searchBox = document.getElementById('search-box');
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+        }
+
+        function generateSchedule(filter = '') {
+            scheduleContainer.innerHTML = '';
+            let currentTime = new Date();
+            currentTime.setHours(10, 0, 0, 0); 
+
+            const filteredTalks = talks.filter(talk => 
+                filter === '' || talk.categories.some(cat => cat.toLowerCase().includes(filter.toLowerCase()))
+            );
+
+            let talkIndex = 0;
+            const totalSlots = 11; // 6 talks + 5 breaks
+
+            for (let i = 0; i < totalSlots; i++) {
+                const startTime = new Date(currentTime);
+                let itemHtml = '';
+
+                if (i === 5) { // Lunch break after 3rd talk
+                    currentTime.setMinutes(currentTime.getMinutes() + 60);
+                    const endTime = new Date(currentTime);
+                    itemHtml = `
+                        <li class="schedule-item break">
+                            <div class="time">${formatTime(startTime)} - ${formatTime(endTime)}</div>
+                            <div class="details">
+                                <h3>Lunch Break</h3>
+                            </div>
+                        </li>
+                    `;
+                } else if (i % 2 === 0) { // Talk slot
+                    if (talkIndex < talks.length) {
+                        const talk = talks[talkIndex];
+                        const isVisible = filteredTalks.includes(talk);
+                        currentTime.setMinutes(currentTime.getMinutes() + talk.duration);
+                        const endTime = new Date(currentTime);
+                        
+                        if(isVisible) {
+                             itemHtml = `
+                                <li class="schedule-item">
+                                    <div class="time">${formatTime(startTime)} - ${formatTime(endTime)}</div>
+                                    <div class="details">
+                                        <h3>${talk.title}</h3>
+                                        <div class="speakers">${talk.speakers.join(', ')}</div>
+                                        <p>${talk.description}</p>
+                                        <div class="categories">${talk.categories.map(c => `<span>${c}</span>`).join('')}</div>
+                                    </div>
+                                </li>
+                            `;
+                        }
+                        talkIndex++;
+                    }
+                } else { // Break slot
+                    currentTime.setMinutes(currentTime.getMinutes() + 10);
+                    const endTime = new Date(currentTime);
+                     itemHtml = `
+                        <li class="schedule-item break">
+                            <div class="time">${formatTime(startTime)} - ${formatTime(endTime)}</div>
+                            <div class="details">
+                                <h3>Break</h3>
+                            </div>
+                        </li>
+                    `;
+                }
+                scheduleContainer.innerHTML += itemHtml;
+            }
+        }
+        
+        searchBox.addEventListener('keyup', (e) => {
+            generateSchedule(e.target.value);
+        });
+
+        // Initial generation
+        generateSchedule();
+    </script>
+
+</body>
+</html>
